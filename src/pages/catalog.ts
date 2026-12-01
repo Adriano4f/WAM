@@ -276,11 +276,44 @@ function clearAll(): void
 	refresh();
 }
 
+function panelOpen(): boolean
+{
+	return panel.classList.contains("is-open");
+}
+
+/** Opening moves focus into the sheet; closing returns it to the "Filtros" button. */
 function setPanelOpen(open: boolean): void
 {
+	if (open === panelOpen())
+	{
+		return;
+	}
 	panel.classList.toggle("is-open", open);
 	toggle.setAttribute("aria-expanded", String(open));
 	document.body.classList.toggle("no-scroll", open);
+	(open ? required<HTMLButtonElement>(".filters-head [data-close-filters]", panel) : toggle).focus();
+}
+
+/** While the sheet is open, Tab and Shift+Tab cycle through its controls only. */
+function trapFocus(event: KeyboardEvent): void
+{
+	const focusable = [...panel.querySelectorAll<HTMLElement>(".filters-sheet button:not(:disabled), .filters-sheet input")];
+	const first = focusable[0];
+	const last = focusable[focusable.length - 1];
+	if (undefined === first || undefined === last)
+	{
+		return;
+	}
+	if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement)))
+	{
+		event.preventDefault();
+		last.focus();
+	}
+	else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement)))
+	{
+		event.preventDefault();
+		first.focus();
+	}
 }
 
 function bindEvents(): void
@@ -355,7 +388,7 @@ function bindEvents(): void
 		refresh();
 	});
 
-	toggle.addEventListener("click", () => setPanelOpen(!panel.classList.contains("is-open")));
+	toggle.addEventListener("click", () => setPanelOpen(!panelOpen()));
 	panel.addEventListener("click", (event) =>
 	{
 		if (null !== (event.target as Element).closest("[data-close-filters]"))
@@ -368,6 +401,10 @@ function bindEvents(): void
 		if ("Escape" === event.key)
 		{
 			setPanelOpen(false);
+		}
+		else if ("Tab" === event.key && panelOpen())
+		{
+			trapFocus(event);
 		}
 	});
 }
