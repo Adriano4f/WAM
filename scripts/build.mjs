@@ -41,7 +41,8 @@ await cp(join(ROOT, "public"), DIST, { recursive: true });
 
 // GitHub Pages serves 404.html at any missing path (e.g. /WAM/a/b), where relative
 // URLs would break. Prefix them with the site root; fragments (#main) and absolute URLs stay.
-const BASE = `${(process.env.BASE_PATH ?? "").replace(/\/+$/, "")}/`;
+// The dev server always mounts the site at "/", so BASE_PATH applies to production builds only.
+const BASE = serve ? "/" : `${(process.env.BASE_PATH ?? "").replace(/\/+$/, "")}/`;
 const rootUrls = (html) => html.replace(/\b(href|src)="(?![#/]|[a-z][a-z0-9+.-]*:)(?:\.\/)?([^"]*)"/g, `$1="${BASE}$2"`);
 const notFound = join(DIST, "404.html");
 await writeFile(notFound, rootUrls(await readFile(notFound, "utf8")));
