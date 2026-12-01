@@ -30,9 +30,8 @@ const options = {
 	sourcemap: serve,
 	target: ["es2022", "chrome111", "safari16.4", "firefox115"],
 	format: "esm",
-	// Shared modules (data, filters, card) go to one hashed chunk that the browser caches across pages.
-	splitting: true,
-	chunkNames: "js/chunks/[name]-[hash]",
+	// No code splitting: each page is one self-contained file, so a cached entry can never import a chunk a later deploy removed.
+	splitting: false,
 	logLevel: "info",
 };
 
