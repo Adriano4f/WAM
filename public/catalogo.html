@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Catálogo · WAM</title>
+	<meta name="description" content="Catálogo de montacargas, camiones y tractores con filtros por marca, tipo, capacidad, altura y ejes.">
+	<meta name="theme-color" content="#050607">
+	<meta name="color-scheme" content="dark">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Catálogo · WAM">
+	<meta property="og:description" content="Catálogo de montacargas, camiones y tractores con filtros por marca, tipo, capacidad, altura y ejes.">
+	<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+	<link rel="preload" href="img/equipos.svg" as="image" type="image/svg+xml">
+	<link rel="stylesheet" href="css/main.css">
+	<script type="module" src="js/catalog.js"></script>
+</head>
+<body data-route="catalogo">
+	<a class="skip" href="#main">Saltar al contenido</a>
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="./" aria-label="WAM, inicio"><span class="logo-mark" aria-hidden="true"></span>WAM</a>
+			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menú"><span></span><span></span></button>
+			<nav class="nav" id="nav" aria-label="Principal">
+				<a href="catalogo?cat=montacargas">Montacargas</a>
+				<a href="catalogo?cat=camiones">Camiones</a>
+				<a href="catalogo?cat=tractores">Tractores</a>
+				<a class="nav-cta" href="catalogo" data-route="catalogo">Ver catálogo</a>
+			</nav>
+		</div>
+	</header>
+	<main id="main" class="container catalog">
+		<header class="catalog-head">
+			<p class="eyebrow">Catálogo</p>
+			<h1 class="page-title" id="catalog-title">Todos los equipos</h1>
+			<p class="muted" id="result-count" aria-live="polite"></p>
+		</header>
+		<div id="tabs" class="tabs" role="tablist" aria-label="Categorías"></div>
+		<div class="catalog-layout">
+			<aside id="filters" class="filters" aria-label="Filtros">
+				<div class="filters-backdrop" data-close-filters></div>
+				<div class="filters-sheet">
+					<div class="filters-head">
+						<h2>Filtros</h2>
+						<button class="icon-button" type="button" data-close-filters aria-label="Cerrar filtros">×</button>
+					</div>
+					<div id="filter-groups"></div>
+					<button class="button filters-apply" type="button" data-close-filters>Ver resultados</button>
+				</div>
+			</aside>
+			<section class="results-area" aria-label="Resultados">
+				<div class="toolbar">
+					<button id="filters-toggle" class="button button-ghost filters-toggle" type="button" aria-controls="filters" aria-expanded="false">Filtros</button>
+					<div id="active-filters" class="active-filters"></div>
+					<label class="sort"><span>Ordenar</span><select id="sort"></select></label>
+				</div>
+				<div id="results" class="grid"></div>
+				<div id="empty" class="empty" hidden>
+					<h2>Sin resultados</h2>
+					<p class="muted">Ningún equipo cumple todos los filtros. Quita alguno para ver más opciones.</p>
+				</div>
+			</section>
+		</div>
+	</main>
+	<footer class="site-footer">
+		<div class="container footer-inner">
+			<div>
+				<a class="logo" href="./"><span class="logo-mark" aria-hidden="true"></span>WAM</a>
+				<p class="muted">Equipos industriales en República Dominicana.</p>
+			</div>
+			<nav class="footer-nav" aria-label="Pie de página">
+				<a href="catalogo?cat=montacargas">Montacargas</a>
+				<a href="catalogo?cat=camiones">Camiones</a>
+				<a href="catalogo?cat=tractores">Tractores</a>
+				<a href="catalogo">Catálogo completo</a>
+			</nav>
+		</div>
+		<div class="container footer-legal">
+			<p>© <span data-year>2026</span> WAM. Los anuncios mostrados son de ejemplo.</p>
+		</div>
+	</footer>
+</body>
+</html>
