@@ -61,6 +61,11 @@ body
 	text-rendering: optimizeLegibility;
 }
 
+[hidden]
+{
+	display: none !important;
+}
+
 body.no-scroll
 {
 	overflow: hidden;
