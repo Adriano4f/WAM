@@ -123,7 +123,7 @@ Compiler options that enforce correctness (`tsconfig.json`): `strict`, `noUnchec
 
 1. Delete `dist/` and recreate it.
 2. Copy `public/` into `dist/` unchanged.
-3. Insert `<base href="BASE_PATH/">` as the first child of `<head>` in `dist/404.html` (§3.3).
+3. In `dist/404.html`, prefix every relative `href`/`src` with the site root (§3.3).
 4. Bundle with esbuild:
 
 | Option | Value | Effect |
@@ -131,7 +131,7 @@ Compiler options that enforce correctness (`tsconfig.json`): `strict`, `noUnchec
 | Entry points | every `src/pages/*.ts`, plus `src/styles/main.css` | Adding a page module adds a bundle automatically. |
 | Output names | `[ext]/[name]` | `src/pages/catalog.ts` becomes `dist/js/catalog.js`; CSS becomes `dist/css/main.css`. |
 | `format` | `esm` | Loaded with `<script type="module">`, which is deferred by default. |
-| `splitting` | `true` | Code shared by several pages goes to `dist/js/chunks/chunk-<hash>.js`; the hash changes only when content changes, so browsers reuse it across pages. |
+| `splitting` | `false` | Each page script is self-contained. Entry names are unhashed (the HTML references them), so a shared hashed chunk could be deleted by a deploy while a cached entry still imports it. The duplicated shared code costs about 4 KB gzip per page. |
 | `minify` | `true` | |
 | `target` | `es2022`, Chrome 111, Safari 16.4, Firefox 115 | Minimum supported browsers (§14). |
 | `sourcemap` | only in dev | |
@@ -140,11 +140,11 @@ Output, approximate:
 
 | File | Minified | Gzip |
 | --- | --- | --- |
-| `css/main.css` | 20 KB | 5 KB |
-| shared chunks | 14 KB | 5 KB |
-| `js/catalog.js` | 6 KB | |
-| `js/detail.js` | 3 KB | |
-| `js/home.js` | 2 KB | |
+| `css/main.css` | 20 KB | 5.3 KB |
+| `js/catalog.js` | 20 KB | 7.0 KB |
+| `js/detail.js` | 15 KB | 5.3 KB |
+| `js/home.js` | 15 KB | 5.1 KB |
+| `js/basic.js` | 1 KB | 0.6 KB |
 
 ### 3.2 Dev server
 
@@ -154,7 +154,7 @@ A request path resolves in this order, in `public/` first and then in `dist/`: t
 
 ### 3.3 Base path
 
-GitHub Pages returns `404.html` for any missing URL, at whatever depth was requested, e.g. `/WAM/a/b/c`. Relative URLs in that file would then resolve under `/WAM/a/b/`. The `<base>` element fixes them to the site root. `BASE_PATH` is read from the environment, trailing slashes are removed and one is added: unset gives `/`, `/WAM` gives `/WAM/`. The Pages workflow passes the value GitHub reports, so it stays correct with a custom domain. All other pages sit at the root and use plain relative URLs, so they work under any base path without rewriting.
+GitHub Pages returns `404.html` for any missing URL, at whatever depth was requested, e.g. `/WAM/a/b/c`. Relative URLs in that file would then resolve under `/WAM/a/b/`. The build therefore rewrites each relative `href` and `src` of `dist/404.html` to start at the site root (`css/main.css` becomes `/WAM/css/main.css`, `./` becomes `/WAM/`). Fragments (`#main`), root-relative paths and URLs with a scheme are left alone; a `<base>` element is not used because it would also redirect `#main` to the home page. `BASE_PATH` is read from the environment, trailing slashes are removed and one is added: unset gives `/`, `/WAM` gives `/WAM/`. The Pages workflow passes the value GitHub reports, so it stays correct with a custom domain. All other pages sit at the root and use plain relative URLs, so they work under any base path without rewriting.
 
 ## 4. Domain types
 
@@ -420,13 +420,13 @@ Initial state comes from `parseState(location.search)`. After every change, `ref
 
 | Interaction | Effect |
 | --- | --- |
-| Category tab | Sets `category`, rebuilds the filter panel, drops choices and ranges whose keys the new category lacks. Brand, condition, price and year survive the switch. |
+| Category tab | Sets `category` (the tab is updated in place, so keyboard focus stays on it), rebuilds the filter panel, drops choices and ranges whose keys the new category lacks. Brand, condition, price and year survive the switch. |
 | Option chip | Toggles the value in its filter. |
 | Range input | Applies 250 ms after the last keystroke. |
 | Active chip × | Removes that value or that whole range. |
 | Limpiar todo | Clears all choices and ranges; keeps category and sort. |
 | Sort select | Sets `sort`. |
-| "Filtros" button (below 960 px) | Opens the panel as a bottom sheet and locks page scroll. Closed by ×, the backdrop, "Ver resultados" or Escape. |
+| "Filtros" button (below 960 px) | Opens the panel as a bottom sheet, locks page scroll and moves focus to its × button; Tab cycles inside the sheet while open. Closed by ×, the backdrop, "Ver resultados" or Escape, which return focus to "Filtros". |
 
 ### 8.3 Detail (`equipo.html`, `pages/detail.ts`)
 
@@ -463,7 +463,7 @@ Flat, component-prefixed names (`.card`, `.card-media`, `.card-title`); state cl
 
 ### 9.3 Motion
 
-All animations change only `transform`, `opacity` or `filter`, which the compositor runs without layout or paint. Keyframes: `fade-up` (hero entrance), `card-in` (results, staggered by `--i` × 40 ms), `pop`, `shimmer` (loading skeleton), `drift` and `float` (hero background orbs), `marquee` (brands). Cross-page navigations cross-fade with `@view-transition { navigation: auto; }` where supported. Under `prefers-reduced-motion: reduce`, every animation and transition is reduced to effectively zero duration and reveal elements are visible immediately.
+All animations change only `transform`, `opacity` or `filter`, which the compositor runs without layout or paint. Keyframes: `fade-up` (hero entrance), `card-in` (results, staggered by `--i` × 40 ms), `pop`, `shimmer` (loading skeleton), `drift` and `float` (hero background orbs), `marquee` (brands). Cross-page navigations cross-fade with `@view-transition { navigation: auto; }` where supported. Under `prefers-reduced-motion: reduce`, every animation and transition is reduced to effectively zero duration, reveal elements are visible immediately, and the brand marquee becomes a static wrapped list without the duplicate copy.
 
 ### 9.4 Icons
 
@@ -493,7 +493,7 @@ All animations change only `transform`, `opacity` or `filter`, which the composi
 
 1. HTML is complete static markup; CSS is one render-blocking file of about 5 KB gzip; scripts are modules, so they never block parsing.
 2. No framework, no web fonts, no raster images, no third-party requests.
-3. Shared code is one hashed chunk cached across pages (§3.1).
+3. Each page loads exactly one script; there is no request waterfall of chunks (§3.1).
 4. Filtering scans all listings on each change: O(listings × filters), plus O(options × listings × filters) for facet counts. At 29 listings this is far below 1 ms; it stays interactive well into the thousands. Beyond roughly 5,000 listings, move data to a JSON file loaded on demand and precompute facet indexes.
 5. Scroll handlers are passive; reveal uses `IntersectionObserver`; animations are compositor-only (§9.3).
 6. Range inputs are debounced (250 ms).
@@ -519,7 +519,7 @@ Settings, Pages, Custom domain; add the DNS records GitHub lists. No code change
 
 ### 12.3 Caching
 
-GitHub Pages sends `Cache-Control: max-age=600` for all files. Entry files (`js/home.js`, `css/main.css`) keep their names, so a deploy reaches returning visitors within 10 minutes; chunk files are content-hashed.
+GitHub Pages sends `Cache-Control: max-age=600` for all files. File names do not change between deploys, so a deploy reaches returning visitors within 10 minutes. Every page script is self-contained, so a visitor holding a cached script from the previous deploy still gets a working page.
 
 ## 13. Procedures
 

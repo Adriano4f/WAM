@@ -11,10 +11,10 @@ WAM is a temporary name. The listings in `src/data/listings.ts` are sample data.
 | Markup | Static HTML in `public/` | Content renders before any script runs. |
 | Logic | TypeScript 5.9, strict, no framework | Types are erased at build time, so there is no runtime cost. |
 | Styles | One CSS file | All animation is CSS (compositor-only `transform`/`opacity`). |
-| Build | esbuild 0.27 | Bundles, minifies and code-splits in under 50 ms. |
+| Build | esbuild 0.27 | Bundles and minifies in under 50 ms. |
 | Hosting | GitHub Pages via GitHub Actions | Static files only, no server. |
 
-Total transfer for the first page view is about 14 KB gzip-compressed (HTML, CSS, JS and SVG sprite), with no web fonts and no raster images.
+Total transfer for the first page view is about 13 KB gzip-compressed (HTML, CSS, JS and SVG sprite), with no web fonts and no raster images.
 
 ## Commands
 
