@@ -3,7 +3,7 @@
  * copies public/ verbatim, and writes everything to dist/.
  *   node scripts/build.mjs           one production build
  *   node scripts/build.mjs --serve   rebuild on change + local server on http://localhost:8080
- *   BASE_PATH=/WAM node scripts/build.mjs   site root used by the <base> of 404.html (default "/")
+ *   BASE_PATH=/WAM node scripts/build.mjs   site root prefixed to relative URLs of 404.html (default "/")
  * Specified in docs/REFERENCE.md §3.
  */
 
@@ -40,10 +40,11 @@ await mkdir(DIST, { recursive: true });
 await cp(join(ROOT, "public"), DIST, { recursive: true });
 
 // GitHub Pages serves 404.html at any missing path (e.g. /WAM/a/b), where relative
-// asset URLs would break. A <base> pinned to the site root keeps them resolving.
+// URLs would break. Prefix them with the site root; fragments (#main) and absolute URLs stay.
 const BASE = `${(process.env.BASE_PATH ?? "").replace(/\/+$/, "")}/`;
 const notFound = join(DIST, "404.html");
-await writeFile(notFound, (await readFile(notFound, "utf8")).replace("<head>", `<head>\n\t<base href="${BASE}">`));
+const html = await readFile(notFound, "utf8");
+await writeFile(notFound, html.replace(/\b(href|src)="(?![#/]|[a-z][a-z0-9+.-]*:)(?:\.\/)?([^"]*)"/g, `$1="${BASE}$2"`));
 
 if (!serve)
 {
