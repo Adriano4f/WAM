@@ -444,12 +444,14 @@ Static message and link home; the script only runs `initChrome()`. GitHub Pages 
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bg` | `#050607` | Page background |
-| `--surface`, `--surface-2` | `#0c0e11`, `#13161a` | Panels, cards, inputs |
-| `--line`, `--line-strong` | white at 8%, 16% | Borders |
-| `--text`, `--muted` | `#f5f5f7`, `#9a9ca3` | Text |
-| `--accent`, `--accent-2` | `#ffb020`, `#ff6a00` | Amber to orange gradient (`--gradient`), primary buttons |
-| `--tone-<category id>` | RGB triplet | Category color: montacargas amber, camiones cyan, tractores green. Used as `rgb(var(--tone-x) / alpha)`. |
+| `--bg` | `#f5f5f7` | Page background (light theme; `color-scheme: light` and `theme-color` in every HTML head match it) |
+| `--surface`, `--surface-2` | `#ffffff`, `#eef0f3` | Panels, cards, inputs |
+| `--glass` | white at 72% | Blurred header and search panel |
+| `--fill`, `--fill-strong` | black at 4%, 8% | Ghost buttons, hovered nav links, active chips |
+| `--line`, `--line-strong`, `--line-hover` | black at 8%, 14%, 30% | Borders |
+| `--text`, `--text-2`, `--muted`, `--faint` | `#1d1d1f`, `#3a3a3f`, `#6e6e73`, `#a1a1a6` | Text, from primary to least important |
+| `--accent`, `--accent-2` | `#d97706`, `#ea580c` | Amber to orange gradient (`--gradient`), primary buttons, accent text |
+| `--tone-<category id>` | RGB triplet | Category color: montacargas amber `217 119 6`, camiones blue `2 132 199`, tractores green `22 163 74`; dark enough to read on white. Used as `rgb(var(--tone-x) / alpha)`. |
 | `--radius`, `--radius-sm` | 20 px, 12 px | |
 | `--ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | All transitions |
 | `--header-h`, `--max` | 64 px, 1200 px | Header height, content width |
