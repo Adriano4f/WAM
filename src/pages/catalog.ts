@@ -281,8 +281,8 @@ function panelOpen(): boolean
 	return panel.classList.contains("is-open");
 }
 
-/** Opening moves focus into the sheet; closing returns it to the "Filtros" button. */
-function setPanelOpen(open: boolean): void
+/** Opening moves focus into the sheet; closing returns it to the "Filtros" button unless `moveFocus` is false. */
+function setPanelOpen(open: boolean, moveFocus = true): void
 {
 	if (open === panelOpen())
 	{
@@ -291,7 +291,10 @@ function setPanelOpen(open: boolean): void
 	panel.classList.toggle("is-open", open);
 	toggle.setAttribute("aria-expanded", String(open));
 	document.body.classList.toggle("no-scroll", open);
-	(open ? required<HTMLButtonElement>(".filters-head [data-close-filters]", panel) : toggle).focus();
+	if (moveFocus)
+	{
+		(open ? required<HTMLButtonElement>(".filters-head [data-close-filters]", panel) : toggle).focus();
+	}
 }
 
 /** While the sheet is open, Tab and Shift+Tab cycle through its controls only. */
@@ -389,6 +392,15 @@ function bindEvents(): void
 	});
 
 	toggle.addEventListener("click", () => setPanelOpen(!panelOpen()));
+	// The sheet only exists in the mobile layout; widening the window turns it back into the sidebar.
+	const sheetLayout = window.matchMedia("(max-width: 960px)");
+	sheetLayout.addEventListener("change", () =>
+	{
+		if (!sheetLayout.matches)
+		{
+			setPanelOpen(false, false);
+		}
+	});
 	panel.addEventListener("click", (event) =>
 	{
 		if (null !== (event.target as Element).closest("[data-close-filters]"))

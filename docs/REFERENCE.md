@@ -426,7 +426,7 @@ Initial state comes from `parseState(location.search)`. After every change, `ref
 | Active chip × | Removes that value or that whole range. |
 | Limpiar todo | Clears all choices and ranges; keeps category and sort. |
 | Sort select | Sets `sort`. |
-| "Filtros" button (below 960 px) | Opens the panel as a bottom sheet, locks page scroll and moves focus to its × button; Tab cycles inside the sheet while open. Closed by ×, the backdrop, "Ver resultados" or Escape, which return focus to "Filtros". |
+| "Filtros" button (below 960 px) | Opens the panel as a bottom sheet, locks page scroll and moves focus to its × button; Tab cycles inside the sheet while open. Closed by ×, the backdrop, "Ver resultados" or Escape, which return focus to "Filtros"; also closed when the viewport grows past 960 px. |
 
 ### 8.3 Detail (`equipo.html`, `pages/detail.ts`)
 
