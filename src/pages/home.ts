@@ -62,6 +62,7 @@ function initFinder(): (id: CategoryId) => void
 	const tabs = required("#finder-tabs", form);
 	const fields = required("#finder-fields", form);
 	const submit = required<HTMLButtonElement>("#finder-submit", form);
+	const more = required<HTMLAnchorElement>("#finder-more", form);
 	let state: FilterState = emptyState(CATEGORIES[0].id);
 
 	const filters = (): ChoiceFilter[] => filtersFor(findCategory(state.category))
@@ -82,6 +83,7 @@ function initFinder(): (id: CategoryId) => void
 		const n = apply(LISTINGS, all, state).length;
 		submit.textContent = 1 === n ? "Ver 1 equipo" : `Ver ${formatNumber(n)} equipos`;
 		submit.disabled = 0 === n;
+		more.href = `catalogo${serializeState(state)}`;
 	};
 
 	const select = (id: CategoryId): void =>
@@ -125,7 +127,7 @@ function initFinder(): (id: CategoryId) => void
 	form.addEventListener("submit", (event) =>
 	{
 		event.preventDefault();
-		window.location.href = `catalogo${serializeState(state)}`;
+		window.location.href = more.href;
 	});
 	select(state.category ?? CATEGORIES[0].id);
 	return select;
