@@ -257,7 +257,7 @@ If both contact values are empty, the detail page shows "Código del anuncio: \<
 
 Today every photo comes from Wikimedia Commons under CC BY, CC BY-SA, CC0 or public domain. They show the brand and type of equipment, not the exact unit for sale, so the detail page labels them "Foto de referencia". The licenses require credit and a notice of changes: the detail page shows author, license and "recortada" under the photo, and `creditos.html` lists every photo with a link to its Commons page (§8.5). Replace them with photos of the real units when inventory is real (§13.1); own photos need no entry in the credits page but still need a `PHOTOS` entry (author "WAM", license "Todos los derechos reservados").
 
-A listing without a `PHOTOS` entry shows its category icon instead (§9.4); nothing else breaks.
+A photo must show the listing's own brand and type. A listing with no such photo on Commons has no `PHOTOS` entry and shows its category icon instead (§9.4); nothing else breaks. Today that applies to Crown RR 5700, Hyster N35ZRS, Yale NR035 (reach), Yale MPB045 and Toyota 8HBW23 (pallet trucks).
 
 ## 6. Library
 
