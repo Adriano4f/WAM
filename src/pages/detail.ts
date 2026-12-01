@@ -5,11 +5,12 @@
 
 import { getCategory } from "../data/categories";
 import { findListing, LISTINGS, type Listing } from "../data/listings";
+import { PHOTOS } from "../data/photos";
 import { SITE } from "../data/site";
 import { append, h, icon, required } from "../lib/dom";
 import { apply, emptyState, filtersFor } from "../lib/filters";
 import { formatNumber, formatPrice, formatSpec, formatUsage } from "../lib/format";
-import { card, iconFor, specPairs, title } from "../ui/card";
+import { card, iconFor, photo, specList, specPairs, title, usageLabel } from "../ui/card";
 import { initChrome } from "../ui/chrome";
 import { observeReveals, spotlight } from "../ui/motion";
 
@@ -44,7 +45,7 @@ function sheet(listing: Listing): HTMLElement
 		["Año", String(listing.year)],
 		["Condición", listing.condition],
 		...specPairs(listing).map(({ field, value }): [string, string] => [field.label, formatSpec(field, value)]),
-		["h" === category.usageUnit ? "Horómetro" : "Kilometraje", formatUsage(listing.usage, category.usageUnit)],
+		[usageLabel(category.usageUnit), formatUsage(listing.usage, category.usageUnit)],
 		["Ubicación", listing.location],
 	];
 	return h("section", { class: "section reveal", "aria-labelledby": "sheet-title" },
@@ -67,6 +68,19 @@ function related(listing: Listing): HTMLElement | null
 		grid);
 }
 
+/** Photo with its Commons credit, or the category icon when the listing has no photo. */
+function media(listing: Listing): HTMLElement
+{
+	const credit = PHOTOS[listing.id];
+	return h("figure", { class: "detail-figure" },
+		h("div", { class: "detail-media", "data-cat": listing.category },
+			photo(listing.id, title(listing), "(max-width: 960px) 100vw, 640px", true) ?? icon(iconFor(listing), "detail-icon")),
+		undefined === credit ? null : h("figcaption", { class: "photo-credit" },
+			"Foto de referencia: ",
+			h("a", { href: credit.source, target: "_blank", rel: "noopener" }, credit.author),
+			` · ${credit.license} · recortada`));
+}
+
 function render(listing: Listing): void
 {
 	const category = getCategory(listing.category);
@@ -75,7 +89,7 @@ function render(listing: Listing): void
 	root.replaceChildren();
 	append(root, [
 		h("section", { class: "detail-hero" },
-			h("div", { class: "detail-media", "data-cat": listing.category }, icon(iconFor(listing), "detail-icon")),
+			media(listing),
 			h("div", { class: "detail-info" },
 				h("nav", { class: "crumbs", "aria-label": "Ruta" },
 					h("a", { href: "catalogo" }, "Catálogo"), " / ",
@@ -83,11 +97,11 @@ function render(listing: Listing): void
 				h("h1", { class: "detail-title" }, title(listing)),
 				h("p", { class: "lead" }, listing.summary),
 				h("p", { class: "detail-price" }, formatPrice(listing.price)),
-				h("ul", { class: "pills pills-lg" },
+				h("ul", { class: "pills" },
 					h("li", {}, listing.condition),
 					h("li", {}, String(listing.year)),
-					...specPairs(listing).map(({ field, value }) => h("li", {}, formatSpec(field, value))),
 					h("li", {}, listing.location)),
+				specList(listing, "specs specs-lg"),
 				contact(listing))),
 		sheet(listing),
 		related(listing),

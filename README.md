@@ -14,7 +14,7 @@ WAM is a temporary name. The listings in `src/data/listings.ts` are sample data.
 | Build | esbuild 0.27 | Bundles and minifies in under 50 ms. |
 | Hosting | GitHub Pages via GitHub Actions | Static files only, no server. |
 
-Total transfer for the first page view is about 13 KB gzip-compressed (HTML, CSS, JS and SVG sprite), with no web fonts and no raster images.
+Code for the first page view is about 16 KB gzip-compressed (HTML, CSS and JS), with no web fonts; the three hero photos add about 120 KB of WebP, and every other photo loads lazily.
 
 ## Commands
 
@@ -32,7 +32,7 @@ Requires Node.js 20 or later.
 | Task | File |
 | --- | --- |
 | Add, edit or remove a listing | `src/data/listings.ts` |
-| Add a category or a technical field | `src/data/categories.ts` (plus an icon in `public/img/equipos.svg`) |
+| Add a category or a technical field | `src/data/categories.ts` (plus a `cat-<id>` photo, §5.4 of the reference) |
 | Set WhatsApp, email or currency | `src/data/site.ts` |
 | Change colors, radii, fonts | Tokens at the top of `src/styles/main.css` |
 

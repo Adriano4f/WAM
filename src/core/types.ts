@@ -12,6 +12,8 @@ export interface FieldDef
 	/** Query parameter and `specs` key. Lowercase ASCII, no spaces. */
 	readonly key: string;
 	readonly label: string;
+	/** Compact label for cards and the home finder; defaults to `label`. */
+	readonly short?: string;
 	/** Unit appended after the formatted value, e.g. "lb", "m". */
 	readonly unit?: string;
 	/** True when the values are numbers: options sort numerically and get thousands separators. */
@@ -29,6 +31,8 @@ export interface CategoryDef
 	/** Singular display name, e.g. "Montacargas". */
 	readonly singular: string;
 	readonly tagline: string;
+	/** Short marketing headline for the home showcase, e.g. "Levanta más. Gasta menos." */
+	readonly headline: string;
 	/** Symbol id in public/img/equipos.svg used when no rule in `iconBy` applies. */
 	readonly icon: string;
 	/** Optional per-value icon override: listings whose `specs[field]` equals a key use that icon. */

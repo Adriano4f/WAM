@@ -11,8 +11,7 @@
 	<meta property="og:title" content="WAM · Equipos industriales">
 	<meta property="og:description" content="Montacargas, camiones y tractores en República Dominicana: busca por marca, tipo, capacidad y más.">
 	<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-	<link rel="preload" href="img/equipos.svg" as="image" type="image/svg+xml">
-	<link rel="stylesheet" href="css/main.css">
+		<link rel="stylesheet" href="css/main.css">
 	<script type="module" src="js/home.js"></script>
 </head>
 <body data-route="inicio">
@@ -31,23 +30,45 @@
 	</header>
 	<main id="main">
 		<section class="hero">
-			<div class="hero-bg" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="grid-lines"></div></div>
+			<div class="hero-bg" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div></div>
 			<div class="container hero-inner">
 				<p class="eyebrow fade-up" style="--d:0">Equipos industriales en República Dominicana</p>
 				<h1 class="hero-title fade-up" style="--d:1">Mueve más.<br><span class="gradient-text">Invierte mejor.</span></h1>
-				<p class="lead fade-up" style="--d:2">Montacargas, camiones y tractores de las marcas que conoces, con ficha técnica clara y precio a la vista.</p>
-				<form id="quick-search" class="search fade-up" style="--d:3" action="catalogo" method="get" role="search">
-					<label class="field">
-						<span>Categoría</span>
-						<select name="cat"><option value="">Todas</option></select>
-					</label>
-					<label class="field">
-						<span>Marca</span>
-						<select name="marca"><option value="">Todas las marcas</option></select>
-					</label>
-					<button class="button" type="submit">Buscar</button>
-				</form>
+				<p class="lead fade-up" style="--d:2">Montacargas, camiones y tractores de las marcas que conoces. Ficha técnica clara, precio a la vista y respuesta el mismo día.</p>
+				<div class="hero-actions fade-up" style="--d:3">
+					<a class="button" href="catalogo">Ver catálogo</a>
+					<a class="link-arrow" href="#buscar">Buscar por características</a>
+				</div>
+				<div class="hero-lineup fade-up" style="--d:4">
+					<a class="lineup-item" href="catalogo?cat=montacargas">
+						<img class="photo" src="img/eq/cat-montacargas-640.webp" srcset="img/eq/cat-montacargas-640.webp 640w, img/eq/cat-montacargas-1280.webp 1280w" sizes="(max-width: 760px) 80vw, 400px" width="1280" height="853" alt="" fetchpriority="high">
+						<span>Montacargas</span>
+					</a>
+					<a class="lineup-item" href="catalogo?cat=camiones">
+						<img class="photo" src="img/eq/cat-camiones-640.webp" srcset="img/eq/cat-camiones-640.webp 640w, img/eq/cat-camiones-1280.webp 1280w" sizes="(max-width: 760px) 80vw, 400px" width="1280" height="853" alt="">
+						<span>Camiones</span>
+					</a>
+					<a class="lineup-item" href="catalogo?cat=tractores">
+						<img class="photo" src="img/eq/cat-tractores-640.webp" srcset="img/eq/cat-tractores-640.webp 640w, img/eq/cat-tractores-1280.webp 1280w" sizes="(max-width: 760px) 80vw, 400px" width="1280" height="853" alt="">
+						<span>Tractores</span>
+					</a>
+				</div>
 			</div>
+		</section>
+
+		<section id="buscar" class="container section finder-section" aria-labelledby="finder-title">
+			<form id="finder" class="finder" action="catalogo" method="get" role="search">
+				<div class="finder-head">
+					<h2 id="finder-title">¿Qué necesitas mover?</h2>
+					<div id="finder-tabs" class="segmented" role="group" aria-label="Categoría"></div>
+				</div>
+				<input type="hidden" name="cat" value="montacargas">
+				<div id="finder-fields" class="finder-fields"></div>
+				<div class="finder-foot">
+					<a id="finder-more" class="link-arrow" href="catalogo?cat=montacargas">Más filtros: precio, año y condición</a>
+					<button id="finder-submit" class="button" type="submit">Buscar</button>
+				</div>
+			</form>
 		</section>
 
 		<section id="stats" class="container stats" aria-label="Cifras">
@@ -57,12 +78,8 @@
 			<div class="stat reveal" style="--i:3"><strong data-stat="ciudades">0</strong><span>ciudades</span></div>
 		</section>
 
-		<section class="container section" aria-labelledby="cat-title">
-			<div class="section-head reveal">
-				<p class="eyebrow">Categorías</p>
-				<h2 class="section-title" id="cat-title">Elige el equipo para tu operación.</h2>
-			</div>
-			<div id="category-grid" class="tiles"></div>
+		<section class="container section" aria-label="Categorías">
+			<div id="showcase" class="showcase-list"></div>
 		</section>
 
 		<section class="container section" aria-labelledby="featured-title">
@@ -98,7 +115,7 @@
 			</nav>
 		</div>
 		<div class="container footer-legal">
-			<p>© <span data-year>2026</span> WAM. Los anuncios mostrados son de ejemplo.</p>
+			<p>© <span data-year>2026</span> WAM. Los anuncios mostrados son de ejemplo. Fotos de referencia de Wikimedia Commons: <a href="creditos">créditos y licencias</a>.</p>
 		</div>
 	</footer>
 </body>

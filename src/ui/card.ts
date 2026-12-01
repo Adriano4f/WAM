@@ -6,6 +6,7 @@
 import type { FieldDef, SpecValue } from "../core/types";
 import { getCategory } from "../data/categories";
 import type { Listing } from "../data/listings";
+import { PHOTOS } from "../data/photos";
 import { h, icon } from "../lib/dom";
 import { formatPrice, formatSpec, formatUsage } from "../lib/format";
 
@@ -55,24 +56,62 @@ export function detailHref(listing: Listing): string
 	return `equipo?id=${encodeURIComponent(listing.id)}`;
 }
 
+export function usageLabel(unit: "h" | "km"): string
+{
+	return "h" === unit ? "Horómetro" : "Kilometraje";
+}
+
+/**
+ * Responsive <img> for a photo key (listing id or "cat-<id>"), or null when there is no photo.
+ * `sizes` is the rendered width in CSS, as in the HTML attribute. `eager` is for the first visible image only.
+ */
+export function photo(key: string, alt: string, sizes: string, eager = false): HTMLImageElement | null
+{
+	if (undefined === PHOTOS[key])
+	{
+		return null;
+	}
+	const base = `img/eq/${key}`;
+	return h("img", {
+		class: "photo",
+		src: `${base}-640.webp`,
+		srcset: `${base}-640.webp 640w, ${base}-1280.webp 1280w`,
+		sizes,
+		alt,
+		width: 1280,
+		height: 853,
+		loading: eager ? "eager" : "lazy",
+		decoding: "async",
+		fetchpriority: eager ? "high" : undefined,
+	});
+}
+
+/** Labeled characteristics: the category's fields, then the usage meter. */
+export function specList(listing: Listing, className: string): HTMLUListElement
+{
+	const category = getCategory(listing.category);
+	const items = specPairs(listing).map(({ field, value }) =>
+		h("li", {}, h("span", {}, field.short ?? field.label), formatSpec(field, value)));
+	items.push(h("li", {}, h("span", {}, usageLabel(category.usageUnit)), formatUsage(listing.usage, category.usageUnit)));
+	return h("ul", { class: className }, ...items);
+}
+
 /** `index` sets the CSS custom property --i, which staggers the entry animation. */
 export function card(listing: Listing, index: number): HTMLAnchorElement
 {
 	const category = getCategory(listing.category);
-	const pills = specPairs(listing).map(({ field, value }) => h("li", {}, formatSpec(field, value)));
-	pills.push(h("li", {}, formatUsage(listing.usage, category.usageUnit)));
 	return h("a", { class: "card", href: detailHref(listing), style: `--i:${Math.min(index, 12)}` },
 		h("div", { class: "card-media", "data-cat": listing.category },
-			icon(iconFor(listing), "card-icon"),
-			"Nuevo" === listing.condition ? h("span", { class: "badge" }, "Nuevo") : null,
+			photo(listing.id, title(listing), "(max-width: 760px) 100vw, (max-width: 1200px) 50vw, 400px") ?? icon(iconFor(listing), "card-icon"),
+			h("span", { class: "Nuevo" === listing.condition ? "badge" : "badge badge-muted" }, listing.condition),
 		),
 		h("div", { class: "card-body" },
-			h("p", { class: "card-kicker" }, `${category.singular} · ${listing.year}`),
+			h("p", { class: "card-kicker" }, `${category.singular} · ${listing.year} · ${listing.location}`),
 			h("h3", { class: "card-title" }, title(listing)),
-			h("ul", { class: "pills" }, ...pills),
+			specList(listing, "specs"),
 			h("div", { class: "card-foot" },
 				h("span", { class: "price" }, formatPrice(listing.price)),
-				h("span", { class: "place" }, listing.location),
+				h("span", { class: "card-cta" }, "Ver detalles"),
 			),
 		),
 	);
