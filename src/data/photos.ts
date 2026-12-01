@@ -21,7 +21,6 @@ export const PHOTOS: Readonly<Record<string, Photo>> = {
 	"cat-tractores": { author: "MarcelX42", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:John_Deere_6M_185_Agritechnica_2025_(DSC06096).jpg" },
 	"toyota-8fgcu25-2021": { author: "TaurusEmerald", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Toyota_Core_IC_Pneumatic_Forklift_Las_Vegas_2026.jpg" },
 	"toyota-8fbe20u-2023": { author: "Leon Brooks", license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Toyota_forklift_vehicle.jpg" },
-	"crown-wp3000-2024": { author: "DanTD", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Crown_WP_Pallet_Jack_@_Dollar_General_in_MacClenny,_FL.jpg" },
 	"crown-sx3000-2022": { author: "Rjluna2", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Crown_35sctt_observe.jpg" },
 	"hyster-h50ft-2019": { author: "TaurusEmerald", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Hyster_50XT_Forklift_Las_Vegas_2025.jpg" },
 	"hyster-h90ft-2021": { author: "Bob Adams from George, South Africa", license: "CC BY-SA 2.0", source: "https://commons.wikimedia.org/wiki/File:Hyster_12-6_12T_forklift_(14924503044).jpg" },
