@@ -61,7 +61,8 @@ export function transition(update: () => void): void
 {
 	if (motionAllowed() && "startViewTransition" in document)
 	{
-		document.startViewTransition(update);
+		// A transition is skipped (and `ready` rejects) when another one, e.g. a page navigation, is active; the update still runs.
+		document.startViewTransition(update).ready.catch(() => undefined);
 		return;
 	}
 	update();

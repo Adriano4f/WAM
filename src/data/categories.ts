@@ -12,6 +12,7 @@ export const CATEGORIES = [
 		name: "Montacargas",
 		singular: "Montacargas",
 		tagline: "Contrabalanceados, reach, apiladores y transpaletas.",
+		headline: "Levanta más. Gasta menos.",
 		icon: "forklift",
 		iconBy: {
 			field: "tipo",
@@ -21,7 +22,7 @@ export const CATEGORIES = [
 		fields: [
 			{ key: "tipo", label: "Tipo" },
 			{ key: "capacidad", label: "Capacidad", unit: "lb", numeric: true },
-			{ key: "altura", label: "Altura de elevación", unit: "m", numeric: true },
+			{ key: "altura", label: "Altura de elevación", short: "Altura", unit: "m", numeric: true },
 		],
 	},
 	{
@@ -29,6 +30,7 @@ export const CATEGORIES = [
 		name: "Camiones",
 		singular: "Camión",
 		tagline: "Carga liviana y pesada, de 2 y 3 ejes.",
+		headline: "Tu carga, siempre a tiempo.",
 		icon: "truck2",
 		iconBy: {
 			field: "ejes",
@@ -36,7 +38,7 @@ export const CATEGORIES = [
 		},
 		usageUnit: "km",
 		fields: [
-			{ key: "ejes", label: "Número de ejes", numeric: true },
+			{ key: "ejes", label: "Número de ejes", short: "Ejes", unit: "ejes", numeric: true },
 		],
 	},
 	{
@@ -44,6 +46,7 @@ export const CATEGORIES = [
 		name: "Tractores",
 		singular: "Tractor",
 		tagline: "Agrícolas para campo, caña y arroz.",
+		headline: "Más campo en cada hora.",
 		icon: "tractor",
 		usageUnit: "h",
 		fields: [],

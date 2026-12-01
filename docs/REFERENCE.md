@@ -72,13 +72,16 @@ public/                  copied verbatim into dist/
   catalogo.html          catalog (§8.2)
   equipo.html            listing detail (§8.3)
   404.html               not found (§8.4)
-  img/equipos.svg        icon sprite (§9.4)
+  creditos.html          photo credits (§8.5)
+  img/eq/                equipment photos, 640 and 1280 px WebP (§5.4)
+  img/equipos.svg        fallback icon sprite (§9.4)
   img/favicon.svg
 src/
   core/types.ts          domain types (§4)
   data/categories.ts     categories and fields (§5.1)
   data/listings.ts       listings (§5.2)
   data/site.ts           site settings (§5.3)
+  data/photos.ts         photo credits (§5.4)
   lib/format.ts          number formatting (§6.1)
   lib/dom.ts             DOM helpers (§6.2)
   lib/filters.ts         filter engine (§6.3)
@@ -89,6 +92,7 @@ src/
   pages/home.ts          entry point of index.html
   pages/catalog.ts       entry point of catalogo.html
   pages/detail.ts        entry point of equipo.html
+  pages/credits.ts       entry point of creditos.html
   pages/basic.ts         entry point of 404.html
   styles/main.css        all styles (§9)
 ```
@@ -170,6 +174,7 @@ interface FieldDef
 {
 	key: string;          // specs key and URL parameter; lowercase ASCII, no spaces, unique within the category
 	label: string;        // Spanish display label
+	short?: string;       // compact label for cards, finder and showcase ("Altura"); default label
 	unit?: string;        // appended after the value with one space: "lb", "m"
 	numeric?: boolean;    // values are numbers: numeric option order, thousands separators
 	filterable?: boolean; // false: shown in the sheet and pills but not in the filter panel; default true
@@ -182,7 +187,8 @@ interface CategoryDef
 	id: string;           // URL value of cat=; lowercase ASCII
 	name: string;         // plural, used in tabs, titles, navigation
 	singular: string;     // used in card kicker and spec sheet
-	tagline: string;      // one sentence on the home tile
+	tagline: string;      // one sentence under the home showcase headline
+	headline: string;     // home showcase headline, e.g. "Levanta más. Gasta menos."
 	icon: string;         // default symbol id in public/img/equipos.svg
 	iconBy?: { field: string; map: Record<string, string> }; // per-value icon override
 	usageUnit: "h" | "km";// meter shown as Horómetro (h) or Kilometraje (km)
@@ -209,7 +215,7 @@ type Condition = "Nuevo" | "Usado";
 | `findCategory(id)` | lookup by id; `undefined` for null, undefined or unknown | |
 | `getCategory(id)` | lookup by a known `CategoryId`; never undefined | |
 
-Array order is display order (tabs, home tiles, navigation of the quick search). The header and footer links in `public/*.html` are static and must be edited by hand when categories change (§13.2).
+Array order is display order (tabs, home finder, home showcase). The header and footer links in `public/*.html` are static and must be edited by hand when categories change (§13.2).
 
 ### 5.2 Listings
 
@@ -244,6 +250,14 @@ Array order is display order (tabs, home tiles, navigation of the quick search).
 | `currency` | Prefix of every price: `US$` | |
 
 If both contact values are empty, the detail page shows "Código del anuncio: \<id\>" in place of buttons. The WhatsApp link is `https://wa.me/<number>?text=<message>` and the email link is `mailto:<email>?subject=<title>&body=<message>`, where message is "Hola, me interesa el \<title\> (\<year\>), código \<id\>.", URL-encoded.
+
+### 5.4 Photos
+
+`src/data/photos.ts` exports `PHOTOS: Record<key, { author, license, source }>`. A key is a listing id (photo of that listing) or `cat-<category id>` (home hero and showcase). Each key has two files in `public/img/eq/`: `<key>-640.webp` and `<key>-1280.webp`, both 3:2, center-cropped, WebP quality 72; browsers pick one through `srcset` (§7.1).
+
+Today every photo comes from Wikimedia Commons under CC BY, CC BY-SA, CC0 or public domain. They show the brand and type of equipment, not the exact unit for sale, so the detail page labels them "Foto de referencia". The licenses require credit: the detail page shows author and license under the photo, and `creditos.html` lists every photo with a link to its Commons page (§8.5). Replace them with photos of the real units when inventory is real (§13.1); own photos need no entry in the credits page but still need a `PHOTOS` entry (author "WAM", license "Todos los derechos reservados").
+
+A listing without a `PHOTOS` entry shows its category icon instead (§9.4); nothing else breaks.
 
 ## 6. Library
 
@@ -361,15 +375,15 @@ Choice values are compared as strings: `capacidad=4000` matches the number `4000
 `card(listing, index)` returns an `<a class="card">` linking to `equipo?id=<id>`:
 
 ```
-.card-media [data-cat]   category icon, "Nuevo" badge if condition is Nuevo
+.card-media [data-cat]   photo (icon if none), condition badge
 .card-body
-  .card-kicker           "<singular> · <year>"
+  .card-kicker           "<singular> · <year> · <location>"
   .card-title            "<brand> <model>"
-  ul.pills               one pill per set spec (formatted), then usage
-  .card-foot             price, location
+  ul.specs               label over value for each set spec (short label), then Horómetro/Kilometraje
+  .card-foot             price, "Ver detalles"
 ```
 
-`index` sets `--i` (capped at 12) for the staggered entry animation. Helpers exported for other modules: `iconFor` (resolves `iconBy`, §4), `specValue`, `specPairs` (set specs in field order), `title`, `detailHref`.
+`index` sets `--i` (capped at 12) for the staggered entry animation. Helpers exported for other modules: `iconFor` (resolves `iconBy`, §4), `specValue`, `specPairs` (set specs in field order), `specList` (the labeled `ul.specs`), `usageLabel`, `title`, `detailHref`, and `photo(key, alt, sizes, eager)`, which returns `<img class="photo">` with `src` the 640 px file, `srcset` both files, the given `sizes`, `width`/`height` to reserve space, `loading="lazy"` and `decoding="async"` (or `loading="eager"` and `fetchpriority="high"` when `eager`), or `null` when the key has no photo.
 
 ### 7.2 Motion (`ui/motion.ts`)
 
@@ -400,10 +414,10 @@ Every page: static HTML shell in `public/`, one module script in `<head>` (defer
 
 | Section | Source |
 | --- | --- |
-| Hero (title, lead, quick search) | Static HTML; entrance animation by `.fade-up` with `--d` delay. |
-| Quick search | A GET form to `catalogo` with `cat` and `marca` selects. Category options come from `CATEGORIES`; brand options are the brands of the selected category (all brands when none) and are rebuilt on change, keeping the selected brand if it still exists. Empty values are removed in the `formdata` event, so the URL never contains `cat=` or `marca=`. |
+| Hero | Static HTML, centered: title, lead, "Ver catálogo" and a link to the finder, then a lineup of the three `cat-<id>` photos linking to each category (horizontal swipe below 760 px). Entrance animation by `.fade-up` with `--d` delay; the first photo loads with high priority. |
+| Finder (`#buscar`) | SuperCarros-style search. A segmented control picks the category (default the first); then one select per characteristic: Marca and every filterable field of the category (montacargas: Marca, Tipo, Capacidad, Altura; camiones: Marca, Ejes; tractores: Marca). Options come from `optionsOf` with facet counts, so they cascade: choosing Toyota leaves only the types, capacities and heights Toyota has, and values with 0 matches are disabled. The button reads "Ver N equipos" live and is disabled at 0. Submit navigates to `catalogo` + `serializeState` (§6.4). Without JavaScript the form is a plain GET to `catalogo?cat=montacargas`. |
 | Statistics | Listings, distinct brands, categories, distinct locations; counted up when 40% visible. |
-| Category tiles | One per category with listing count, linking to `catalogo?cat=<id>`. |
+| Showcase | One panel per category, alternating photo side: name, `headline`, `tagline`, a facts list (Marcas, then each field: up to 3 distinct values spelled out, e.g. "2 y 3 ejes", more become a range, e.g. "3,000 a 8,000 lb"; text fields list their values), "Desde" lowest price, "Ver N <category>" and "Buscar por características", which selects that category in the finder and scrolls to it. |
 | Featured | First 6 featured listings in "Relevancia" order. |
 | Brand marquee | All distinct brands, alphabetical, rendered twice (second copy `aria-hidden`) and translated −50% in a loop. |
 | CTA | Static HTML. |
@@ -430,15 +444,19 @@ Initial state comes from `parseState(location.search)`. After every change, `ref
 
 ### 8.3 Detail (`equipo.html`, `pages/detail.ts`)
 
-Reads `id` from the query and looks it up with `findListing`. Found: renders hero (icon, breadcrumbs, title, summary, price, pills, contact §5.3), the spec sheet (Categoría, Marca, Modelo, Año, Condición, each set spec, Horómetro or Kilometraje, Ubicación) and up to 3 other listings of the same category in "Relevancia" order (section omitted when there are none). Sets `document.title` and the meta description. Not found or no `id`: renders "Equipo no encontrado" with a link to the catalog; the HTTP status is 200 because the page itself exists.
+Reads `id` from the query and looks it up with `findListing`. Found: renders hero (photo with "Foto de referencia: <author> · <license>" credit, or the icon; breadcrumbs, title, summary, price, pills for condition, year and location, the labeled spec list, contact §5.3), the spec sheet (Categoría, Marca, Modelo, Año, Condición, each set spec, Horómetro or Kilometraje, Ubicación) and up to 3 other listings of the same category in "Relevancia" order (section omitted when there are none). Sets `document.title` and the meta description. Not found or no `id`: renders "Equipo no encontrado" with a link to the catalog; the HTTP status is 200 because the page itself exists.
 
 ### 8.4 Not found (`404.html`, `pages/basic.ts`)
 
 Static message and link home; the script only runs `initChrome()`. GitHub Pages serves it with status 404 for any missing path (§3.3).
 
+### 8.5 Photo credits (`creditos.html`, `pages/credits.ts`)
+
+One card per `PHOTOS` entry, in object order: photo, name (listing title or category name), author and license, and a link to the Commons file page. Linked from every footer.
+
 ## 9. Styles
 
-`src/styles/main.css`, one file in numbered sections: 1 tokens, 2 base, 3 layout, 4 header, 5 buttons and fields, 6 hero, 7 sections, 8 tiles, 9 cards, 10 brands, 11 catalog, 12 detail, 13 footer, 14 motion, 15 responsive.
+`src/styles/main.css`, one file in numbered sections: 1 tokens, 2 base, 3 layout, 4 header, 5 buttons and fields, 6 hero and finder, 7 sections, 8 showcase, 9 cards, 10 brands, 11 catalog, 12 detail, 13 footer, 14 motion, 15 responsive.
 
 ### 9.1 Tokens
 
@@ -457,11 +475,11 @@ Static message and link home; the script only runs `initChrome()`. GitHub Pages 
 | `--header-h`, `--max` | 64 px, 1200 px | Header height, content width |
 | `--font` | System UI stack (SF Pro on Apple, Segoe UI on Windows, Roboto on Android) | No web font download |
 
-Category color binds through `[data-cat="<id>"]` selectors, which set a local `--tone` on the media element, and `.tile:has([data-cat="<id>"])`, `.card:has([data-cat="<id>"])`, which set it on the whole tile or card for the hover border and spotlight. Montacargas is the default tone. A new category needs one `--tone-<id>` token and both rules (§13.2).
+Category color binds through `[data-cat="<id>"]` selectors, which set a local `--tone` on the media element, and `.card:has([data-cat="<id>"])`, which sets it on the whole card for the hover border and spotlight. Montacargas is the default tone. A new category needs one `--tone-<id>` token and both rules (§13.2).
 
 ### 9.2 Class conventions
 
-Flat, component-prefixed names (`.card`, `.card-media`, `.card-title`); state classes with `is-`/`has-` (`.is-open`, `.is-visible`, `.has-count`); ARIA attributes as state selectors where they exist (`[aria-pressed="true"]`, `[aria-selected="true"]`). No IDs in selectors except page anchors. Script finds elements by ID or `data-*`, never by styling classes, except `.reveal`, `.card`, `.tile`, `.chip`, `.tab`, `.active-chip`, which are both.
+Flat, component-prefixed names (`.card`, `.card-media`, `.card-title`); state classes with `is-`/`has-` (`.is-open`, `.is-visible`, `.has-count`); ARIA attributes as state selectors where they exist (`[aria-pressed="true"]`, `[aria-selected="true"]`). No IDs in selectors except page anchors. Script finds elements by ID or `data-*`, never by styling classes, except `.reveal`, `.card`, `.chip`, `.tab`, `.active-chip`, which are both.
 
 ### 9.3 Motion
 
@@ -469,7 +487,7 @@ All animations change only `transform`, `opacity` or `filter`, which the composi
 
 ### 9.4 Icons
 
-`public/img/equipos.svg` is a sprite of `<symbol>` elements drawn with strokes in a shared viewBox, colored with `currentColor`, so CSS sets their color and glow. Symbols: `forklift`, `reach`, `pallet`, `stacker`, `truck2`, `truck3`, `tractor`. The file is preloaded in every page head and cached once for all icons.
+`public/img/equipos.svg` is a sprite of `<symbol>` elements drawn with strokes in a shared viewBox, colored with `currentColor`, so CSS sets their color and glow. Symbols: `forklift`, `reach`, `pallet`, `stacker`, `truck2`, `truck3`, `tractor`. It is the fallback for listings without a photo (§5.4), loaded only when an icon is rendered.
 
 ### 9.5 Breakpoints
 
@@ -477,7 +495,7 @@ All animations change only `transform`, `opacity` or `filter`, which the composi
 | --- | --- |
 | > 960 px | Desktop: inline navigation, filter sidebar sticky on the left, 2 to 3 column grids. |
 | ≤ 960 px | Navigation in a full-screen menu behind the toggle; filters become a bottom sheet opened by "Filtros"; detail hero stacks. |
-| ≤ 760 px | Single column grids, stacked quick search, smaller type scale. |
+| ≤ 760 px | Single column grids, finder selects stacked and full-width button, hero lineup swipes horizontally, showcase photo above text, smaller type scale. |
 
 ## 10. Accessibility
 
@@ -494,7 +512,7 @@ All animations change only `transform`, `opacity` or `filter`, which the composi
 ## 11. Performance
 
 1. HTML is complete static markup; CSS is one render-blocking file of about 5 KB gzip; scripts are modules, so they never block parsing.
-2. No framework, no web fonts, no raster images, no third-party requests.
+2. No framework, no web fonts, no third-party requests. Photos are WebP (640 px about 30 to 90 KB, 1280 px about 100 to 250 KB); `srcset`/`sizes` pick the smaller file for cards and phones, every image below the hero is `loading="lazy"`, and `width`/`height` reserve space so nothing shifts while loading.
 3. Each page loads exactly one script; there is no request waterfall of chunks (§3.1).
 4. Filtering scans all listings on each change: O(listings × filters), plus O(options × listings × filters) for facet counts. At 29 listings this is far below 1 ms; it stays interactive well into the thousands. Beyond roughly 5,000 listings, move data to a JSON file loaded on demand and precompute facet indexes.
 5. Scroll handlers are passive; reveal uses `IntersectionObserver`; animations are compositor-only (§9.3).
@@ -528,8 +546,9 @@ GitHub Pages sends `Cache-Control: max-age=600` for all files. File names do not
 ### 13.1 Add a listing
 
 1. Append an object to `LISTINGS` in `src/data/listings.ts` following the rules in §5.2.
-2. `npm run check`. A spec key the category lacks, a missing property or a wrong type fails here.
-3. `npm run dev` and open `http://localhost:8080/equipo?id=<id>`.
+2. Photo (optional): crop to 3:2 with the equipment centered, export `public/img/eq/<id>-1280.webp` (1280×853) and `<id>-640.webp` (640×427) at WebP quality about 72, and add `"<id>": { author, license, source }` to `PHOTOS` (§5.4).
+3. `npm run check`. A spec key the category lacks, a missing property or a wrong type fails here.
+4. `npm run dev` and open `http://localhost:8080/equipo?id=<id>`.
 
 Filter options, counts, brand lists and statistics update automatically.
 
@@ -544,6 +563,7 @@ Example: `excavadoras` with field `peso` (operating weight, kg).
    	name: "Excavadoras",
    	singular: "Excavadora",
    	tagline: "Sobre orugas y sobre ruedas.",
+   	headline: "Mueve tierra, no presupuesto.",
    	icon: "excavator",
    	usageUnit: "h",
    	fields: [
@@ -551,13 +571,13 @@ Example: `excavadoras` with field `peso` (operating weight, kg).
    	],
    },
    ```
-2. `public/img/equipos.svg`: add `<symbol id="excavator" viewBox="…">` matching the existing symbols' viewBox and stroke style.
-3. `src/styles/main.css`: add `--tone-excavadoras: R G B;` to the tokens, and next to the existing ones a `[data-cat="excavadoras"]` rule and a `.tile:has([data-cat="excavadoras"]), .card:has([data-cat="excavadoras"])` rule, both setting `--tone: var(--tone-excavadoras);` (§9.1).
-4. `public/*.html`: add the link to the header `nav` and the footer nav in all four files.
+2. Photos: `public/img/eq/cat-excavadoras-640.webp` and `-1280.webp` plus a `PHOTOS` entry (§5.4) for the hero lineup and showcase; and `public/img/equipos.svg`: add `<symbol id="excavator" viewBox="…">` matching the existing symbols, used for listings without a photo. Add the category to the hero lineup in `public/index.html` by hand.
+3. `src/styles/main.css`: add `--tone-excavadoras: R G B;` to the tokens, and next to the existing ones a `[data-cat="excavadoras"]` rule and a `.card:has([data-cat="excavadoras"])` rule, both setting `--tone: var(--tone-excavadoras);` (§9.1).
+4. `public/*.html`: add the link to the header `nav` and the footer nav in every page.
 5. Add listings with `category: "excavadoras"`.
 6. `npm run check`, `npm run dev`.
 
-Tabs, home tile, quick search, filters, URL keys, sheet and types derive from step 1.
+Tabs, finder, showcase, filters, URL keys, sheet and types derive from step 1.
 
 ### 13.3 Add a field to a category
 
@@ -585,6 +605,6 @@ Set `whatsapp` and/or `email` in `src/data/site.ts` (§5.3), then build.
 1. Browsers: Chrome/Edge 111+, Safari 16.4+, Firefox 115+ (2023 onward). View transitions are progressive: absent in browsers without support, nothing breaks.
 2. Without JavaScript, the home hero, header and footer render, but listings, filters and details do not.
 3. Listings are compiled into the bundle; changing inventory requires a commit and deploy (about one minute).
-4. Equipment is shown as icons; there are no photos yet. Photos would add a `photos` property to `Listing` and an `<img loading="lazy">` in the card and detail media.
+4. One photo per listing; there is no gallery. Photos are reference images from Wikimedia Commons, not the units for sale (§5.4).
 5. Detail pages are rendered client-side, so search engines that do not run JavaScript index only the shell. Static prerendering of `equipo/<id>.html` at build time is the planned fix if search ranking matters.
 6. Prices have one currency (`SITE.currency`).
