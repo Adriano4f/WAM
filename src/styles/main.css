@@ -1532,6 +1532,27 @@ select:hover,
 		opacity: 1;
 		transform: none;
 	}
+
+	/* Static marquee: wrap every brand into view and drop the duplicate copy. */
+	.brands
+	{
+		-webkit-mask-image: none;
+		mask-image: none;
+	}
+
+	.brand-track
+	{
+		flex-wrap: wrap;
+		justify-content: center;
+		width: auto;
+		row-gap: 12px;
+		animation: none;
+	}
+
+	.brand-track li[aria-hidden="true"]
+	{
+		display: none;
+	}
 }
 
 /* 15. Responsive */
