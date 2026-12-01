@@ -60,8 +60,18 @@ function renderTabs(): void
 		...CATEGORIES.map((c) => ({ id: c.id, name: c.name, n: LISTINGS.filter((l) => l.category === c.id).length })),
 	];
 	tabs.replaceChildren(...entries.map((e) => h("button",
-		{ type: "button", class: "tab", role: "tab", "aria-selected": String(e.id === state.category), "data-cat": e.id ?? "" },
+		{ type: "button", class: "tab", role: "tab", "data-cat": e.id ?? "" },
 		e.name, h("span", { class: "tab-count" }, e.n))));
+	syncTabs();
+}
+
+/** Updates the selected tab in place, so a focused tab keeps focus. */
+function syncTabs(): void
+{
+	tabs.querySelectorAll<HTMLElement>(".tab").forEach((tab) =>
+	{
+		tab.setAttribute("aria-selected", String((tab.dataset["cat"] ?? "") === (state.category ?? "")));
+	});
 }
 
 function choiceGroup(filter: ChoiceFilter): HTMLFieldSetElement
@@ -209,7 +219,7 @@ function setCategory(id: CategoryId | null): void
 		return;
 	}
 	state.category = id;
-	renderTabs();
+	syncTabs();
 	buildPanel();
 	refresh();
 }
