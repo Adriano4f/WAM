@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<symbol id="forklift" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<rect x="22" y="48" width="70" height="24" rx="6"/>
+			<path d="M50 48V18h36l6 30"/>
+			<path d="M58 48V38h10"/>
+			<path d="M80 40l6-8"/>
+			<rect x="100" y="8" width="8" height="66" rx="1"/>
+			<path d="M104 14v60"/>
+			<path d="M110 40v34h34"/>
+			<path d="M110 52h8"/>
+			<circle cx="40" cy="76" r="10"/>
+			<circle cx="40" cy="76" r="3"/>
+			<circle cx="82" cy="76" r="10"/>
+			<circle cx="82" cy="76" r="3"/>
+		</symbol>
+		<symbol id="reach" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<rect x="28" y="32" width="48" height="42" rx="6"/>
+			<path d="M32 32V12h40v20"/>
+			<path d="M46 32v-8h10"/>
+			<rect x="84" y="2" width="8" height="74" rx="1"/>
+			<path d="M88 8v68"/>
+			<path d="M94 26v16h40"/>
+			<path d="M76 82h56"/>
+			<circle cx="44" cy="80" r="8"/>
+			<circle cx="44" cy="80" r="2.5"/>
+			<circle cx="126" cy="82" r="5"/>
+		</symbol>
+		<symbol id="pallet" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M38 60L22 26"/>
+			<path d="M14 26h18"/>
+			<rect x="28" y="56" width="24" height="20" rx="4"/>
+			<path d="M52 66h88v8H52"/>
+			<circle cx="40" cy="82" r="6"/>
+			<circle cx="132" cy="82" r="4"/>
+		</symbol>
+		<symbol id="stacker" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M32 48L18 20"/>
+			<path d="M10 20h18"/>
+			<rect x="26" y="44" width="30" height="34" rx="4"/>
+			<rect x="60" y="6" width="8" height="72" rx="1"/>
+			<path d="M64 12v66"/>
+			<path d="M70 44v24h50"/>
+			<path d="M56 84h72"/>
+			<circle cx="40" cy="84" r="6"/>
+			<circle cx="122" cy="84" r="4"/>
+		</symbol>
+		<symbol id="truck2" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<rect x="8" y="16" width="96" height="54" rx="4"/>
+			<path d="M108 70V30h24l14 20v20z"/>
+			<path d="M114 36h15l9 12h-24z"/>
+			<path d="M8 70h138"/>
+			<circle cx="34" cy="78" r="10"/>
+			<circle cx="34" cy="78" r="3"/>
+			<circle cx="124" cy="78" r="10"/>
+			<circle cx="124" cy="78" r="3"/>
+		</symbol>
+		<symbol id="truck3" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<rect x="8" y="16" width="96" height="54" rx="4"/>
+			<path d="M108 70V30h24l14 20v20z"/>
+			<path d="M114 36h15l9 12h-24z"/>
+			<path d="M8 70h138"/>
+			<circle cx="26" cy="78" r="9"/>
+			<circle cx="26" cy="78" r="3"/>
+			<circle cx="50" cy="78" r="9"/>
+			<circle cx="50" cy="78" r="3"/>
+			<circle cx="126" cy="78" r="9"/>
+			<circle cx="126" cy="78" r="3"/>
+		</symbol>
+		<symbol id="tractor" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M26 54L32 10h40l6 36"/>
+			<path d="M38 18h28l4 26H34z"/>
+			<rect x="72" y="46" width="60" height="20" rx="4"/>
+			<path d="M114 46V26"/>
+			<circle cx="46" cy="68" r="24"/>
+			<circle cx="46" cy="68" r="8"/>
+			<circle cx="122" cy="78" r="13"/>
+			<circle cx="122" cy="78" r="4"/>
+		</symbol>
+	</defs>
+</svg>

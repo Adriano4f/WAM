@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>WAM · Equipos industriales</title>
+	<meta name="description" content="Montacargas, camiones y tractores en República Dominicana: busca por marca, tipo, capacidad y más.">
+	<meta name="theme-color" content="#050607">
+	<meta name="color-scheme" content="dark">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="WAM · Equipos industriales">
+	<meta property="og:description" content="Montacargas, camiones y tractores en República Dominicana: busca por marca, tipo, capacidad y más.">
+	<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+	<link rel="preload" href="img/equipos.svg" as="image" type="image/svg+xml">
+	<link rel="stylesheet" href="css/main.css">
+	<script type="module" src="js/home.js"></script>
+</head>
+<body data-route="inicio">
+	<a class="skip" href="#main">Saltar al contenido</a>
+	<header class="site-header">
+		<div class="container header-inner">
+			<a class="logo" href="./" aria-label="WAM, inicio"><span class="logo-mark" aria-hidden="true"></span>WAM</a>
+			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menú"><span></span><span></span></button>
+			<nav class="nav" id="nav" aria-label="Principal">
+				<a href="catalogo?cat=montacargas">Montacargas</a>
+				<a href="catalogo?cat=camiones">Camiones</a>
+				<a href="catalogo?cat=tractores">Tractores</a>
+				<a class="nav-cta" href="catalogo" data-route="catalogo">Ver catálogo</a>
+			</nav>
+		</div>
+	</header>
+	<main id="main">
+		<section class="hero">
+			<div class="hero-bg" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="grid-lines"></div></div>
+			<div class="container hero-inner">
+				<p class="eyebrow fade-up" style="--d:0">Equipos industriales en República Dominicana</p>
+				<h1 class="hero-title fade-up" style="--d:1">Mueve más.<br><span class="gradient-text">Invierte mejor.</span></h1>
+				<p class="lead fade-up" style="--d:2">Montacargas, camiones y tractores de las marcas que conoces, con ficha técnica clara y precio a la vista.</p>
+				<form id="quick-search" class="search fade-up" style="--d:3" action="catalogo" method="get" role="search">
+					<label class="field">
+						<span>Categoría</span>
+						<select name="cat"><option value="">Todas</option></select>
+					</label>
+					<label class="field">
+						<span>Marca</span>
+						<select name="marca"><option value="">Todas las marcas</option></select>
+					</label>
+					<button class="button" type="submit">Buscar</button>
+				</form>
+			</div>
+		</section>
+
+		<section id="stats" class="container stats" aria-label="Cifras">
+			<div class="stat reveal"><strong data-stat="equipos">0</strong><span>equipos publicados</span></div>
+			<div class="stat reveal" style="--i:1"><strong data-stat="marcas">0</strong><span>marcas</span></div>
+			<div class="stat reveal" style="--i:2"><strong data-stat="categorias">0</strong><span>categorías</span></div>
+			<div class="stat reveal" style="--i:3"><strong data-stat="ciudades">0</strong><span>ciudades</span></div>
+		</section>
+
+		<section class="container section" aria-labelledby="cat-title">
+			<div class="section-head reveal">
+				<p class="eyebrow">Categorías</p>
+				<h2 class="section-title" id="cat-title">Elige el equipo para tu operación.</h2>
+			</div>
+			<div id="category-grid" class="tiles"></div>
+		</section>
+
+		<section class="container section" aria-labelledby="featured-title">
+			<div class="section-head reveal">
+				<p class="eyebrow">Destacados</p>
+				<h2 class="section-title" id="featured-title">Lo más buscado esta semana.</h2>
+				<a class="link-arrow" href="catalogo">Ver todo el catálogo</a>
+			</div>
+			<div id="featured-grid" class="grid"></div>
+		</section>
+
+		<section class="brands" aria-label="Marcas">
+			<ul id="brand-track" class="brand-track"></ul>
+		</section>
+
+		<section class="container cta reveal">
+			<h2 class="section-title">Filtra por lo que importa.</h2>
+			<p class="lead">Marca, tipo, capacidad, altura, ejes, año y precio. Cada búsqueda tiene su propio enlace para compartirla.</p>
+			<a class="button" href="catalogo">Explorar el catálogo</a>
+		</section>
+	</main>
+	<footer class="site-footer">
+		<div class="container footer-inner">
+			<div>
+				<a class="logo" href="./"><span class="logo-mark" aria-hidden="true"></span>WAM</a>
+				<p class="muted">Equipos industriales en República Dominicana.</p>
+			</div>
+			<nav class="footer-nav" aria-label="Pie de página">
+				<a href="catalogo?cat=montacargas">Montacargas</a>
+				<a href="catalogo?cat=camiones">Camiones</a>
+				<a href="catalogo?cat=tractores">Tractores</a>
+				<a href="catalogo">Catálogo completo</a>
+			</nav>
+		</div>
+		<div class="container footer-legal">
+			<p>© <span data-year>2026</span> WAM. Los anuncios mostrados son de ejemplo.</p>
+		</div>
+	</footer>
+</body>
+</html>
