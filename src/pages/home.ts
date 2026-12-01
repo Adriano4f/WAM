@@ -100,7 +100,7 @@ function initBrands(): void
 	{
 		for (const name of names)
 		{
-			track.appendChild(h("li", { "aria-hidden": 1 === pass }, name));
+			track.appendChild(h("li", { "aria-hidden": 1 === pass ? "true" : undefined }, name));
 		}
 	}
 }
