@@ -42,9 +42,9 @@ await cp(join(ROOT, "public"), DIST, { recursive: true });
 // GitHub Pages serves 404.html at any missing path (e.g. /WAM/a/b), where relative
 // URLs would break. Prefix them with the site root; fragments (#main) and absolute URLs stay.
 const BASE = `${(process.env.BASE_PATH ?? "").replace(/\/+$/, "")}/`;
+const rootUrls = (html) => html.replace(/\b(href|src)="(?![#/]|[a-z][a-z0-9+.-]*:)(?:\.\/)?([^"]*)"/g, `$1="${BASE}$2"`);
 const notFound = join(DIST, "404.html");
-const html = await readFile(notFound, "utf8");
-await writeFile(notFound, html.replace(/\b(href|src)="(?![#/]|[a-z][a-z0-9+.-]*:)(?:\.\/)?([^"]*)"/g, `$1="${BASE}$2"`));
+await writeFile(notFound, rootUrls(await readFile(notFound, "utf8")));
 
 if (!serve)
 {
@@ -103,7 +103,7 @@ createServer(async (req, res) =>
 	{
 		const { path, status } = await resolve(new URL(req.url ?? "/", "http://x").pathname);
 		res.writeHead(status, { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "Cache-Control": "no-store" });
-		res.end(await readFile(path));
+		res.end(404 === status ? rootUrls(await readFile(path, "utf8")) : await readFile(path));
 	}
 	catch (error)
 	{

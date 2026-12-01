@@ -150,7 +150,7 @@ Output, approximate:
 
 `npm run dev` performs steps 1 to 3, then runs esbuild in watch mode (rebuilds `dist/js` and `dist/css` on every save in `src/`) and serves on `http://localhost:8080` with `Cache-Control: no-store`. HTML and images are read from `public/` directly, so editing them needs only a reload. There is no live reload; refresh the browser.
 
-A request path resolves in this order, in `public/` first and then in `dist/`: the exact file, `<path>.html`, `<path>/index.html`. If none exists, `public/404.html` is returned with status 404. This matches GitHub Pages, so `catalogo` serves `catalogo.html` both locally and in production.
+A request path resolves in this order, in `public/` first and then in `dist/`: the exact file, `<path>.html`, `<path>/index.html`. If none exists, `public/404.html` is returned with status 404, with the same root-URL rewrite as the build (§3.3), so nested missing paths keep their styles and links. This matches GitHub Pages, so `catalogo` serves `catalogo.html` both locally and in production.
 
 ### 3.3 Base path
 
