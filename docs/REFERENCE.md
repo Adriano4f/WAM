@@ -255,7 +255,7 @@ If both contact values are empty, the detail page shows "Código del anuncio: \<
 
 `src/data/photos.ts` exports `PHOTOS: Record<key, { author, license, source }>`. A key is a listing id (photo of that listing) or `cat-<category id>` (home hero and showcase). Each key has two files in `public/img/eq/`: `<key>-640.webp` and `<key>-1280.webp`, both 3:2, center-cropped, WebP quality 72; browsers pick one through `srcset` (§7.1).
 
-Today every photo comes from Wikimedia Commons under CC BY, CC BY-SA, CC0 or public domain. They show the brand and type of equipment, not the exact unit for sale, so the detail page labels them "Foto de referencia". The licenses require credit: the detail page shows author and license under the photo, and `creditos.html` lists every photo with a link to its Commons page (§8.5). Replace them with photos of the real units when inventory is real (§13.1); own photos need no entry in the credits page but still need a `PHOTOS` entry (author "WAM", license "Todos los derechos reservados").
+Today every photo comes from Wikimedia Commons under CC BY, CC BY-SA, CC0 or public domain. They show the brand and type of equipment, not the exact unit for sale, so the detail page labels them "Foto de referencia". The licenses require credit and a notice of changes: the detail page shows author, license and "recortada" under the photo, and `creditos.html` lists every photo with a link to its Commons page (§8.5). Replace them with photos of the real units when inventory is real (§13.1); own photos need no entry in the credits page but still need a `PHOTOS` entry (author "WAM", license "Todos los derechos reservados").
 
 A listing without a `PHOTOS` entry shows its category icon instead (§9.4); nothing else breaks.
 

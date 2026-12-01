@@ -78,7 +78,7 @@ function media(listing: Listing): HTMLElement
 		undefined === credit ? null : h("figcaption", { class: "photo-credit" },
 			"Foto de referencia: ",
 			h("a", { href: credit.source, target: "_blank", rel: "noopener" }, credit.author),
-			` · ${credit.license}`));
+			` · ${credit.license} · recortada`));
 }
 
 function render(listing: Listing): void

@@ -29,7 +29,7 @@ for (const [key, credit] of Object.entries(PHOTOS))
 	list.appendChild(h("article", { class: "credit reveal" },
 		photo(key, name, "(max-width: 760px) 100vw, 300px"),
 		h("h2", {}, name),
-		h("p", {}, `${credit.author} · ${credit.license}`),
+		h("p", {}, `${credit.author} · ${credit.license} · recortada a 3:2 y convertida a WebP`),
 		h("a", { class: "link-arrow", href: credit.source, target: "_blank", rel: "noopener" }, "Ver en Wikimedia Commons")));
 }
 observeReveals();
